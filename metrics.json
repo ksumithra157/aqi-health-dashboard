@@ -1,0 +1,172 @@
+{
+  "engine": "HistGradientBoosting (sklearn)",
+  "split_date": "2026-02-05",
+  "date_range": [
+    "2022-08-05",
+    "2026-12-21"
+  ],
+  "num_rows": 80000,
+  "num_cities": 50,
+  "day1_comparison": {
+    "Baseline (Last Value)": {
+      "RMSE": 34.97,
+      "MAE": 21.76,
+      "MAPE_%": 14.24,
+      "R2": 0.7495,
+      "Direction_Acc_%": 3.1
+    },
+    "Ridge Regression": {
+      "RMSE": 32.06,
+      "MAE": 20.9,
+      "MAPE_%": 13.85,
+      "R2": 0.7895,
+      "Direction_Acc_%": 59.27
+    },
+    "Random Forest": {
+      "RMSE": 32.18,
+      "MAE": 20.93,
+      "MAPE_%": 13.87,
+      "R2": 0.7879,
+      "Direction_Acc_%": 58.03
+    },
+    "HistGradientBoosting (sklearn)": {
+      "RMSE": 31.97,
+      "MAE": 20.74,
+      "MAPE_%": 13.67,
+      "R2": 0.7907,
+      "Direction_Acc_%": 59.08
+    }
+  },
+  "seasonal_day1": {
+    "Winter": {
+      "RMSE": 31.5,
+      "MAE": 21.55,
+      "MAPE_%": 13.16,
+      "R2": 0.6973,
+      "Direction_Acc_%": 59.41
+    },
+    "Summer": {
+      "RMSE": 37.06,
+      "MAE": 24.4,
+      "MAPE_%": 14.25,
+      "R2": 0.7592,
+      "Direction_Acc_%": 59.54
+    },
+    "Monsoon": {
+      "RMSE": 28.1,
+      "MAE": 17.26,
+      "MAPE_%": 13.13,
+      "R2": 0.8153,
+      "Direction_Acc_%": 58.38
+    },
+    "Post-Monsoon": {
+      "RMSE": 31.28,
+      "MAE": 21.6,
+      "MAPE_%": 14.22,
+      "R2": 0.7239,
+      "Direction_Acc_%": 59.57
+    }
+  },
+  "horizon_aqi": {
+    "Day +1": {
+      "RMSE": 31.97,
+      "MAE": 20.74,
+      "MAPE_%": 13.67,
+      "R2": 0.7907,
+      "Direction_Acc_%": 59.08
+    },
+    "Day +2": {
+      "RMSE": 39.56,
+      "MAE": 26.67,
+      "MAPE_%": 18.01,
+      "R2": 0.6801,
+      "Direction_Acc_%": 63.12
+    },
+    "Day +3": {
+      "RMSE": 42.52,
+      "MAE": 29.08,
+      "MAPE_%": 19.86,
+      "R2": 0.6313,
+      "Direction_Acc_%": 65.39
+    },
+    "Day +4": {
+      "RMSE": 43.62,
+      "MAE": 30.09,
+      "MAPE_%": 20.67,
+      "R2": 0.6128,
+      "Direction_Acc_%": 66.55
+    },
+    "Day +5": {
+      "RMSE": 44.96,
+      "MAE": 31.07,
+      "MAPE_%": 21.4,
+      "R2": 0.5892,
+      "Direction_Acc_%": 66.83
+    },
+    "Day +6": {
+      "RMSE": 44.95,
+      "MAE": 31.17,
+      "MAPE_%": 21.58,
+      "R2": 0.5899,
+      "Direction_Acc_%": 68.58
+    },
+    "Day +7": {
+      "RMSE": 45.17,
+      "MAE": 31.41,
+      "MAPE_%": 21.78,
+      "R2": 0.5867,
+      "Direction_Acc_%": 68.36
+    }
+  },
+  "horizon_pm25": {
+    "Day +1": {
+      "RMSE": 10.47,
+      "MAE": 6.81,
+      "MAPE_%": 20.84,
+      "R2": 0.8504,
+      "Direction_Acc_%": 60.55
+    },
+    "Day +2": {
+      "RMSE": 14.41,
+      "MAE": 9.44,
+      "MAPE_%": 29.09,
+      "R2": 0.7168,
+      "Direction_Acc_%": 64.36
+    },
+    "Day +3": {
+      "RMSE": 15.79,
+      "MAE": 10.44,
+      "MAPE_%": 32.56,
+      "R2": 0.6603,
+      "Direction_Acc_%": 66.46
+    },
+    "Day +4": {
+      "RMSE": 16.39,
+      "MAE": 10.89,
+      "MAPE_%": 34.0,
+      "R2": 0.6345,
+      "Direction_Acc_%": 67.81
+    },
+    "Day +5": {
+      "RMSE": 16.58,
+      "MAE": 11.05,
+      "MAPE_%": 34.64,
+      "R2": 0.6256,
+      "Direction_Acc_%": 68.3
+    },
+    "Day +6": {
+      "RMSE": 16.68,
+      "MAE": 11.16,
+      "MAPE_%": 35.07,
+      "R2": 0.6202,
+      "Direction_Acc_%": 69.22
+    },
+    "Day +7": {
+      "RMSE": 16.76,
+      "MAE": 11.21,
+      "MAPE_%": 35.1,
+      "R2": 0.6169,
+      "Direction_Acc_%": 69.73
+    }
+  }
+}
