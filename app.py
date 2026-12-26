@@ -5,16 +5,29 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
 from sklearn.ensemble import HistGradientBoostingRegressor  # noqa: F401
+import streamlit as st
 
-from src.features import (
-    BASE_FEATURE_COLS,
-    add_features,
-    add_target_calendar_features,
-    load_and_clean,
-)
-from src.health_risk import get_cpcb_category, get_health_risks
+try:
+    from src.features import (
+        BASE_FEATURE_COLS,
+        add_features,
+        add_target_calendar_features,
+        load_and_clean,
+    )
+    from src.health_risk import get_cpcb_category, get_health_risks
+except ModuleNotFoundError:
+    from features import (
+        BASE_FEATURE_COLS,
+        add_features,
+        add_target_calendar_features,
+        load_and_clean,
+    )
+    from health_risk import get_cpcb_category, get_health_risks
+
+DATA_PATH = "data/air_quality.csv" if os.path.exists("data/air_quality.csv") else "air_quality.csv"
+MODEL_PATH = "models/artifacts.joblib" if os.path.exists("models/artifacts.joblib") else "artifacts.joblib"
+METRICS_PATH = "models/metrics.json" if os.path.exists("models/metrics.json") else "metrics.json"
 
 st.set_page_config(
     page_title="India AQI Forecast & Health Risk Dashboard",
@@ -25,17 +38,17 @@ st.set_page_config(
 
 @st.cache_resource
 def load_artifacts():
-    if not os.path.exists("models/artifacts.joblib"):
+    if not os.path.exists(MODEL_PATH):
         return None, None
-    artifacts = joblib.load("models/artifacts.joblib")
-    with open("models/metrics.json", "r") as f:
+    artifacts = joblib.load(MODEL_PATH)
+    with open(METRICS_PATH, "r") as f:
         metrics = json.load(f)
     return artifacts, metrics
 
 
 @st.cache_data
 def load_dataset(_city_to_code):
-    df = load_and_clean()
+    df = load_and_clean(DATA_PATH)
     df = add_features(df, _city_to_code)
     return df
 
@@ -62,7 +75,7 @@ def make_forecast(city_df: pd.DataFrame, artifacts: dict, horizon: int) -> pd.Da
 
 artifacts, metrics = load_artifacts()
 if artifacts is None:
-    st.error("Models not found! First run: `py -m src.train` in Command Prompt.")
+    st.error("Models not found! Make sure `artifacts.joblib` and `metrics.json` are uploaded.")
     st.stop()
 
 df = load_dataset(artifacts["city_to_code"])
@@ -147,7 +160,7 @@ with tab1:
         fig.add_hline(y=y_val, line_dash="dot", line_color=color, annotation_text=label, annotation_position="top left")
 
     fig.update_layout(height=420, xaxis_title="Date", yaxis_title="Indian AQI", hovermode="x unified")
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     st.dataframe(
         forecast_df[["day", "date", "pred_aqi", "pred_pm25", "category"]].rename(columns={
@@ -155,7 +168,7 @@ with tab1:
             "pred_pm25": "Predicted PM2.5 (µg/m³)", "category": "CPCB Category",
         }),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
 # ---------------- TAB 2: HISTORICAL TRENDS ----------------
@@ -163,14 +176,14 @@ with tab2:
     metric_choice = st.radio("Select Metric", ["india_aqi", "pm2_5_mean", "pm10_mean"], horizontal=True)
     fig_hist = px.line(city_df, x="date", y=metric_choice, title=f"{selected_city} — Historical {metric_choice}")
     fig_hist.update_layout(height=380)
-    st.plotly_chart(fig_hist, use_container_width=True)
+    st.plotly_chart(fig_hist, width="stretch")
 
     col_a, col_b = st.columns(2)
     with col_a:
         monthly = city_df.groupby("month", as_index=False)["india_aqi"].mean()
         fig_m = px.bar(monthly, x="month", y="india_aqi", title=f"{selected_city} — Avg AQI by Month",
                        color="india_aqi", color_continuous_scale="YlOrRd")
-        st.plotly_chart(fig_m, use_container_width=True)
+        st.plotly_chart(fig_m, width="stretch")
     with col_b:
         seasonal = city_df.groupby("season", as_index=False)["india_aqi"].mean()
         order = ["Winter", "Summer", "Monsoon", "Post-Monsoon"]
@@ -178,7 +191,7 @@ with tab2:
         seasonal = seasonal.sort_values("season")
         fig_s = px.bar(seasonal, x="season", y="india_aqi", title=f"{selected_city} — Avg AQI by Season",
                        color="india_aqi", color_continuous_scale="OrRd")
-        st.plotly_chart(fig_s, use_container_width=True)
+        st.plotly_chart(fig_s, width="stretch")
 
     severe_days = int((city_df["india_aqi"] > 300).sum())
     very_severe_days = int((city_df["india_aqi"] > 400).sum())
@@ -200,13 +213,13 @@ with tab3:
         with col1:
             fig_c1 = px.bar(summary, x="city", y="Avg_AQI", color="Avg_AQI",
                             color_continuous_scale="YlOrRd", title="Average Indian AQI")
-            st.plotly_chart(fig_c1, use_container_width=True)
+            st.plotly_chart(fig_c1, width="stretch")
         with col2:
             fig_c2 = px.bar(summary, x="city", y="Severe_Days", color="Severe_Days",
                             color_continuous_scale="Reds", title="Days with AQI > 300")
-            st.plotly_chart(fig_c2, use_container_width=True)
+            st.plotly_chart(fig_c2, width="stretch")
 
-        st.dataframe(summary.round(1), hide_index=True, use_container_width=True)
+        st.dataframe(summary.round(1), hide_index=True, width="stretch")
 
 # ---------------- TAB 4: MODEL PERFORMANCE ----------------
 with tab4:
@@ -214,19 +227,19 @@ with tab4:
 
     st.subheader("Day-1 (Next-Day AQI) Model Comparison")
     comp_models = pd.DataFrame(metrics["day1_comparison"]).T.reset_index().rename(columns={"index": "Model"})
-    st.dataframe(comp_models, hide_index=True, use_container_width=True)
+    st.dataframe(comp_models, hide_index=True, width="stretch")
 
     col_p1, col_p2 = st.columns(2)
     with col_p1:
         st.subheader("Forecast Accuracy by Horizon (AQI)")
         h_df = pd.DataFrame(metrics["horizon_aqi"]).T.reset_index().rename(columns={"index": "Horizon"})
         fig_h = px.line(h_df, x="Horizon", y=["MAE", "RMSE"], markers=True, title="AQI Error by Forecast Day")
-        st.plotly_chart(fig_h, use_container_width=True)
-        st.dataframe(h_df, hide_index=True, use_container_width=True)
+        st.plotly_chart(fig_h, width="stretch")
+        st.dataframe(h_df, hide_index=True, width="stretch")
 
     with col_p2:
         st.subheader("Day-1 Performance by Season")
         s_df = pd.DataFrame(metrics["seasonal_day1"]).T.reset_index().rename(columns={"index": "Season"})
         fig_se = px.bar(s_df, x="Season", y="MAE", color="MAE", color_continuous_scale="OrRd", title="MAE by Season")
-        st.plotly_chart(fig_se, use_container_width=True)
-        st.dataframe(s_df, hide_index=True, use_container_width=True)
+        st.plotly_chart(fig_se, width="stretch")
+        st.dataframe(s_df, hide_index=True, width="stretch")
